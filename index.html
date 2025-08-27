@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Flashcards</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --danger-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --warning-gradient: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            --card-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            --card-shadow-hover: 0 20px 60px rgba(0,0,0,0.2);
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .flashcard {
+            min-height: 350px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            border: none;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .flashcard::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+            transition: all 0.3s ease;
+        }
+
+        .flashcard:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: var(--card-shadow-hover);
+        }
+
+        .flashcard:hover::before {
+            height: 8px;
+        }
+
+        .flashcard.flipped {
+            animation: flipCard 0.6s ease-in-out;
+        }
+
+        @keyframes flipCard {
+            0% { transform: rotateY(0deg); }
+            50% { transform: rotateY(90deg); }
+            100% { transform: rotateY(0deg); }
+        }
+
+        .flashcard-content {
+            min-height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 1.2rem;
+            padding: 30px;
+            font-weight: 500;
+            color: #2c3e50;
+            transition: all 0.3s ease;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .btn {
+            border-radius: 10px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-success {
+            background: var(--success-gradient);
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.6);
+        }
+
+        .btn-danger {
+            background: var(--danger-gradient);
+            box-shadow: 0 4px 15px rgba(250, 112, 154, 0.4);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(250, 112, 154, 0.6);
+        }
+
+        .btn-warning {
+            background: var(--warning-gradient);
+            color: #333;
+            box-shadow: 0 4px 15px rgba(252, 182, 159, 0.4);
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(252, 182, 159, 0.6);
+            color: #333;
+        }
+
+        .btn-outline-primary:hover,
+        .btn-outline-danger:hover {
+            transform: translateY(-2px);
+        }
+
+        .progress {
+            height: 10px;
+            border-radius: 10px;
+            background: rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: var(--primary-gradient);
+            transition: width 0.6s ease;
+            position: relative;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 33%, rgba(255,255,255,0.3) 33%, rgba(255,255,255,0.3) 66%, transparent 66%);
+            animation: progressShine 2s infinite;
+        }
+
+        @keyframes progressShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .stats-card {
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border: none;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stats-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        .badge {
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.75rem;
+        }
+
+        .bg-primary {
+            background: var(--primary-gradient) !important;
+        }
+
+        .bg-success {
+            background: var(--success-gradient) !important;
+        }
+
+        .bg-warning {
+            background: var(--warning-gradient) !important;
+            color: #333 !important;
+        }
+
+        .bg-danger {
+            background: var(--danger-gradient) !important;
+        }
+
+        .navbar {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95) !important;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .nav-pills .nav-link {
+            border-radius: 10px;
+            margin: 0 5px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-pills .nav-link.active {
+            background: var(--primary-gradient);
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 10px;
+            border: 2px solid rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            transform: scale(1.02);
+        }
+
+        .question-card {
+            transition: all 0.3s ease;
+            border-radius: 15px;
+            border: none;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .question-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary-gradient);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .question-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .question-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .pulse-success {
+            animation: pulse 2s infinite;
+            --bs-bg-opacity: 0.8;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .trophy-icon {
+            animation: bounce 2s infinite;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        @keyframes bounce {
+            0%, 20%, 53%, 80%, 100% { transform: translateY(0); }
+            40%, 43% { transform: translateY(-30px); }
+            70% { transform: translateY(-15px); }
+            90% { transform: translateY(-4px); }
+        }
+
+        .floating-elements::before,
+        .floating-elements::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-elements::before {
+            top: 20px;
+            left: 20px;
+            animation-delay: -3s;
+        }
+
+        .floating-elements::after {
+            bottom: 20px;
+            right: 20px;
+            width: 15px;
+            height: 15px;
+            background: rgba(118, 75, 162, 0.1);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @media (max-width: 768px) {
+            .flashcard {
+                min-height: 300px;
+            }
+            
+            .flashcard-content {
+                font-size: 1rem;
+                min-height: 180px;
+                padding: 20px;
+            }
+            
+            .btn {
+                padding: 10px 16px;
+                font-size: 0.85rem;
+            }
+            
+            .stats-card:hover {
+                transform: translateY(-3px) scale(1.02);
+            }
+        }
+    </style>
+</head>
+<body class="floating-elements">
+    <div class="container-fluid px-3 py-2">
+        <!-- Navigation -->
+        <nav class="navbar navbar-expand-lg navbar-light mb-3 animate__animated animate__fadeInDown">
+            <div class="container-fluid">
+                <span class="navbar-brand mb-0 h1">
+                    <i class="bi bi-journals"></i> Flashcards
+                </span>
+                <ul class="nav nav-pills">
+                    <li class="nav-item">
+                        <button class="nav-link active" id="studyTab" onclick="showTab('study')">
+                            <i class="bi bi-play-circle"></i> Estudar
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" id="manageTab" onclick="showTab('manage')">
+                            <i class="bi bi-gear"></i> Gerenciar
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" id="statsTab" onclick="showTab('stats')">
+                            <i class="bi bi-bar-chart"></i> Estatísticas
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Study Tab -->
+        <div id="studyContent" class="tab-content animate__animated animate__fadeIn">
+            <!-- Subject Filter -->
+            <div class="card mb-3 fade-in-up">
+                <div class="card-body">
+                    <h6 class="card-title"><i class="bi bi-filter"></i> Filtros de Estudo</h6>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <select id="subjectFilter" class="form-select">
+                                <option value="all">Todas as Matérias</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <select id="studyMode" class="form-select">
+                                <option value="all">Todas as Perguntas</option>
+                                <option value="wrong">Mais Erradas Primeiro</option>
+                                <option value="review">Precisa Revisar</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col">
+                            <button class="btn btn-primary me-2" onclick="startStudy()">
+                                <i class="bi bi-play"></i> Iniciar Estudo
+                            </button>
+                            <button class="btn btn-secondary" onclick="shuffleQuestions()">
+                                <i class="bi bi-shuffle"></i> Embaralhar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress -->
+            <div class="card mb-3 animate__animated animate__slideInDown" id="progressCard" style="display: none;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <small class="text-muted fw-bold">Progresso</small>
+                        <small class="text-muted fw-bold" id="progressText">0/0</small>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flashcard -->
+            <div class="card flashcard animate__animated animate__zoomIn" id="flashcardContainer" style="display: none;" onclick="flipCard()">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="badge bg-primary" id="cardSubject"></span>
+                        <div>
+                            <small class="text-muted me-3">✓ <span id="cardCorrect">0</span></small>
+                            <small class="text-muted">✗ <span id="cardWrong">0</span></small>
+                        </div>
+                    </div>
+                    <div class="flashcard-content" id="cardContent">
+                        <div id="questionContent"></div>
+                    </div>
+                    <div class="mt-auto">
+                        <small class="text-muted d-block text-center fw-bold" id="cardInstruction">
+                            <i class="bi bi-hand-index"></i> Toque para revelar a resposta
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Answer Buttons -->
+            <div class="row mt-4 animate__animated animate__fadeInUp" id="answerButtons" style="display: none;">
+                <div class="col-12">
+                    <button class="btn btn-danger w-100 py-3" onclick="markAnswer(false)">
+                        <i class="bi bi-x-circle me-2"></i> Errei
+                    </button>
+                </div>
+                <div class="col-12">
+                    <button class="btn btn-success w-100 py-3" onclick="markAnswer(true)">
+                        <i class="bi bi-check-circle me-2"></i> Acertei
+                    </button>
+                </div>
+            </div>
+
+            <!-- Study Complete -->
+            <div class="card animate__animated animate__bounceIn" id="studyComplete" style="display: none;">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-trophy trophy-icon" style="font-size: 4rem;"></i>
+                    <h4 class="mt-4 mb-3">Parabéns!</h4>
+                    <p class="lead">Você completou esta sessão de estudo.</p>
+                    <div class="row text-center mt-4">
+                        <div class="col-4">
+                            <div class="text-success">
+                                <i class="bi bi-check-circle" style="font-size: 2rem;"></i>
+                                <div class="h3 mt-2" id="finalCorrect">0</div>
+                                <small>Acertos</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="text-danger">
+                                <i class="bi bi-x-circle" style="font-size: 2rem;"></i>
+                                <div class="h3 mt-2" id="finalWrong">0</div>
+                                <small>Erros</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="text-primary">
+                                <i class="bi bi-percent" style="font-size: 2rem;"></i>
+                                <div class="h3 mt-2" id="finalAccuracy">0%</div>
+                                <small>Precisão</small>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-lg mt-4" onclick="startStudy()">
+                        <i class="bi bi-arrow-repeat me-2"></i> Estudar Novamente
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Manage Tab -->
+        <div id="manageContent" class="tab-content" style="display: none;">
+            <!-- Add/Edit Form -->
+            <div class="card mb-3 animate__animated animate__fadeInUp">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="bi bi-plus-circle"></i> <span id="formTitle">Adicionar Pergunta</span>
+                    </h6>
+                    <form id="questionForm">
+                        <div class="mb-3">
+                            <textarea type="text" class="form-control" id="questionInput" rows="3" placeholder="Digite a pergunta" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <textarea class="form-control" id="answerInput" rows="3" placeholder="Digite a resposta" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <input type="text" class="form-control" id="subjectInput" placeholder="Matéria (ex: Matemática)" required>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> Salvar
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                                <i class="bi bi-x"></i> Cancelar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Import/Export -->
+            <div class="card mb-3 animate__animated animate__fadeInUp" style="animation-delay: 0.1s;">
+                <div class="card-body">
+                    <h6 class="card-title"><i class="bi bi-arrow-down-up"></i> Importar/Exportar</h6>
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <button class="btn btn-success w-100" onclick="exportJSON()">
+                                <i class="bi bi-download"></i> Exportar JSON
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-info w-100" onclick="exportExcel()">
+                                <i class="bi bi-file-earmark-excel"></i> Exportar Excel
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="file" id="importFile" accept=".json,.xlsx,.xls" style="display: none;" onchange="importFile(event)">
+                            <button class="btn btn-warning w-100" onclick="document.getElementById('importFile').click()">
+                                <i class="bi bi-upload"></i> Importar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter and Search -->
+            <div class="card mb-3 animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
+                <div class="card-body">
+                    <h6 class="card-title"><i class="bi bi-search"></i> Buscar e Filtrar</h6>
+                    <div class="row g-2">
+                        <div class="col-md-8">
+                            <input type="text" class="form-control" id="searchInput" placeholder="Buscar pergunta ou resposta..." onkeyup="filterQuestions()">
+                        </div>
+                        <div class="col-md-4">
+                            <select class="form-select" id="manageSubjectFilter" onchange="filterQuestions()">
+                                <option value="">Todas as Matérias</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Questions List -->
+            <div id="questionsList"></div>
+        </div>
+
+        <!-- Stats Tab -->
+        <div id="statsContent" class="tab-content" style="display: none;">
+            <div class="row">
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="card stats-card text-center animate__animated animate__zoomIn">
+                        <div class="card-body">
+                            <i class="bi bi-journals text-primary" style="font-size: 2.5rem;"></i>
+                            <h4 id="totalQuestions" class="mt-3">0</h4>
+                            <small class="text-muted fw-bold">Total de Perguntas</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="card stats-card text-center animate__animated animate__zoomIn" style="animation-delay: 0.1s;">
+                        <div class="card-body">
+                            <i class="bi bi-tags text-info" style="font-size: 2.5rem;"></i>
+                            <h4 id="totalSubjects" class="mt-3">0</h4>
+                            <small class="text-muted fw-bold">Matérias</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="card stats-card text-center animate__animated animate__zoomIn" style="animation-delay: 0.2s;">
+                        <div class="card-body">
+                            <i class="bi bi-check-circle text-success" style="font-size: 2.5rem;"></i>
+                            <h4 id="totalCorrect" class="mt-3">0</h4>
+                            <small class="text-muted fw-bold">Total Acertos</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="card stats-card text-center animate__animated animate__zoomIn" style="animation-delay: 0.3s;">
+                        <div class="card-body">
+                            <i class="bi bi-percent text-warning" style="font-size: 2.5rem;"></i>
+                            <h4 id="overallAccuracy" class="mt-3">0%</h4>
+                            <small class="text-muted fw-bold">Precisão Geral</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance by Subject -->
+            <div class="card animate__animated animate__fadeInUp" style="animation-delay: 0.4s;">
+                <div class="card-body">
+                    <h6 class="card-title"><i class="bi bi-bar-chart"></i> Desempenho por Matéria</h6>
+                    <div id="subjectStats"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let flashcards = [];
+        let currentCard = 0;
+        let studySet = [];
+        let showingAnswer = false;
+        let sessionStats = { correct: 0, wrong: 0 };
+        let editingId = null;
+
+        // Load data on page load
+        window.onload = function() {
+            loadFlashcards();
+            updateSubjectFilters();
+            updateStats();
+        };
+
+        // Tab management with animations
+        function showTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.style.display = 'none';
+                content.classList.remove('animate__fadeIn');
+            });
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            
+            const tabContent = document.getElementById(tab + 'Content');
+            tabContent.style.display = 'block';
+            tabContent.classList.add('animate__animated', 'animate__fadeIn');
+            document.getElementById(tab + 'Tab').classList.add('active');
+            
+            if (tab === 'manage') {
+                displayQuestions();
+            } else if (tab === 'stats') {
+                updateStats();
+            }
+        }
+
+        // Load flashcards from localStorage or default data
+        function loadFlashcards() {
+            const stored = localStorage.getItem('flashcards');
+            if (stored) {
+                flashcards = JSON.parse(stored);
+            } else {
+                // Load default data
+                fetch('bd.json')
+                    .then(response => response.json())
+                    .then(data => {
+                        flashcards = data.flashcards || [];
+                        saveFlashcards();
+                    })
+                    .catch(() => {
+                        flashcards = [];
+                        console.log('bd.json não encontrado, iniciando com dados vazios');
+                    });
+            }
+        }
+
+        // Save flashcards to localStorage
+        function saveFlashcards() {
+            localStorage.setItem('flashcards', JSON.stringify(flashcards));
+            updateSubjectFilters();
+            updateStats();
+        }
+
+        // Update subject filter options
+        function updateSubjectFilters() {
+            const subjects = [...new Set(flashcards.map(card => card.subject))].sort();
+            
+            const studyFilter = document.getElementById('subjectFilter');
+            const manageFilter = document.getElementById('manageSubjectFilter');
+            
+            studyFilter.innerHTML = '<option value="all">Todas as Matérias</option>';
+            manageFilter.innerHTML = '<option value="">Todas as Matérias</option>';
+            
+            subjects.forEach(subject => {
+                studyFilter.innerHTML += `<option value="${subject}">${subject}</option>`;
+                manageFilter.innerHTML += `<option value="${subject}">${subject}</option>`;
+            });
+        }
+
+        // Start study session
+        function startStudy() {
+            const selectedSubject = document.getElementById('subjectFilter').value;
+            const studyMode = document.getElementById('studyMode').value;
+            
+            let filteredCards = flashcards.filter(card => 
+                selectedSubject === 'all' || card.subject === selectedSubject
+            );
+
+            if (filteredCards.length === 0) {
+                alert('Nenhuma pergunta encontrada para estudar!');
+                return;
+            }
+
+            // Apply study mode filter
+            if (studyMode === 'wrong') {
+                filteredCards.sort((a, b) => {
+                    const aAccuracy = a.correct + a.wrong > 0 ? a.correct / (a.correct + a.wrong) : 0.5;
+                    const bAccuracy = b.correct + b.wrong > 0 ? b.correct / (b.correct + b.wrong) : 0.5;
+                    return aAccuracy - bAccuracy;
+                });
+            } else if (studyMode === 'review') {
+                filteredCards = filteredCards.filter(card => {
+                    const total = card.correct + card.wrong;
+                    const accuracy = total > 0 ? card.correct / total : 0;
+                    return total < 3 || accuracy < 0.7;
+                });
+            }
+
+            studySet = [...filteredCards];
+            currentCard = 0;
+            sessionStats = { correct: 0, wrong: 0 };
+            
+            document.getElementById('studyComplete').style.display = 'none';
+            document.getElementById('progressCard').style.display = 'block';
+            showCard();
+        }
+
+        // Shuffle questions
+        function shuffleQuestions() {
+            for (let i = studySet.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [studySet[i], studySet[j]] = [studySet[j], studySet[i]];
+            }
+            if (studySet.length > 0) {
+                currentCard = 0;
+                showCard();
+            }
+        }
+
+        // Show current card with animation
+        function showCard() {
+            if (currentCard >= studySet.length) {
+                endStudy();
+                return;
+            }
+
+            const card = studySet[currentCard];
+            showingAnswer = false;
+            
+            const cardContainer = document.getElementById('flashcardContainer');
+            cardContainer.style.display = 'block';
+            cardContainer.classList.remove('flipped');
+            cardContainer.classList.add('animate__animated', 'animate__zoomIn');
+            
+            document.getElementById('answerButtons').style.display = 'none';
+            
+            document.getElementById('cardSubject').textContent = card.subject;
+            document.getElementById('questionContent').innerHTML = card.question;
+            document.getElementById('cardCorrect').textContent = card.correct || 0;
+            document.getElementById('cardWrong').textContent = card.wrong || 0;
+            document.getElementById('cardInstruction').innerHTML = '<i class="bi bi-hand-index"></i> Toque para revelar a resposta';
+            
+            updateProgress();
+            
+            // Remove animation class after animation completes
+            setTimeout(() => {
+                cardContainer.classList.remove('animate__zoomIn');
+            }, 600);
+        }
+
+        // Flip card to show answer with enhanced animation
+        function flipCard() {
+            if (showingAnswer || studySet.length === 0) return;
+            
+            const card = studySet[currentCard];
+            const cardContainer = document.getElementById('flashcardContainer');
+            const answerButtons = document.getElementById('answerButtons');
+            
+            showingAnswer = true;
+            
+            // Add flip animation
+            cardContainer.classList.add('flipped');
+            
+            setTimeout(() => {
+                document.getElementById('questionContent').innerHTML = card.answer;
+                document.getElementById('cardInstruction').innerHTML = '<i class="bi bi-question-circle"></i> Você acertou?';
+                
+                answerButtons.style.display = 'block';
+                answerButtons.classList.add('animate__animated', 'animate__fadeInUp');
+                
+                setTimeout(() => {
+                    answerButtons.classList.remove('animate__fadeInUp');
+                }, 600);
+            }, 300);
+        }
+
+        // Mark answer as correct or wrong with enhanced feedback
+        function markAnswer(correct) {
+            const card = studySet[currentCard];
+            const cardIndex = flashcards.findIndex(f => f.id === card.id);
+            const cardContainer = document.getElementById('flashcardContainer');
+            const answerButtons = document.getElementById('answerButtons');
+            
+            if (correct) {
+                flashcards[cardIndex].correct = (flashcards[cardIndex].correct || 0) + 1;
+                sessionStats.correct++;
+                
+                // Add success animation
+                cardContainer.classList.add('animate__animated', 'animate__pulse');
+                cardContainer.style.background = 'rgba(40, 167, 69, 0.1)';
+            } else {
+                flashcards[cardIndex].wrong = (flashcards[cardIndex].wrong || 0) + 1;
+                sessionStats.wrong++;
+                
+                // Add error animation
+                cardContainer.classList.add('animate__animated', 'animate__shakeX');
+                cardContainer.style.background = 'rgba(220, 53, 69, 0.1)';
+            }
+            
+            // Hide buttons with animation
+            answerButtons.classList.add('animate__animated', 'animate__fadeOutDown');
+            
+            setTimeout(() => {
+                // Reset card appearance
+                cardContainer.style.background = '';
+                cardContainer.classList.remove('animate__pulse', 'animate__shakeX');
+                answerButtons.classList.remove('animate__fadeOutDown');
+                
+                saveFlashcards();
+                currentCard++;
+                showCard();
+            }, 800);
+        }
+
+        // Update progress bar with smooth animation
+        function updateProgress() {
+            const progress = studySet.length > 0 ? (currentCard / studySet.length) * 100 : 0;
+            const progressBar = document.getElementById('progressBar');
+            
+            // Animate progress bar
+            setTimeout(() => {
+                progressBar.style.width = progress + '%';
+            }, 100);
+            
+            document.getElementById('progressText').textContent = `${currentCard}/${studySet.length}`;
+        }
+
+        // End study session with celebration animation
+        function endStudy() {
+            const studyComplete = document.getElementById('studyComplete');
+            
+            document.getElementById('flashcardContainer').style.display = 'none';
+            document.getElementById('answerButtons').style.display = 'none';
+            document.getElementById('progressCard').style.display = 'none';
+            
+            studyComplete.style.display = 'block';
+            studyComplete.classList.add('animate__animated', 'animate__bounceIn');
+            
+            document.getElementById('finalCorrect').textContent = sessionStats.correct;
+            document.getElementById('finalWrong').textContent = sessionStats.wrong;
+            
+            const total = sessionStats.correct + sessionStats.wrong;
+            const accuracy = total > 0 ? Math.round((sessionStats.correct / total) * 100) : 0;
+            document.getElementById('finalAccuracy').textContent = accuracy + '%';
+            
+            // Add celebration effect if high accuracy
+            if (accuracy >= 80) {
+                setTimeout(() => {
+                    studyComplete.classList.add('pulse-success');
+                }, 1000);
+            }
+        }
+
+        // Question management with improved form handling
+        document.getElementById('questionForm').onsubmit = function(e) {
+            e.preventDefault();
+            
+            const question = document.getElementById('questionInput').value.trim();
+            const answer = document.getElementById('answerInput').value.trim();
+            const subject = document.getElementById('subjectInput').value.trim();
+            
+            if (!question || !answer || !subject) return;
+            
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            
+            // Add loading state
+            submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Salvando...';
+            submitBtn.disabled = true;
+            
+            setTimeout(() => {
+                if (editingId) {
+                    const index = flashcards.findIndex(card => card.id === editingId);
+                    flashcards[index] = { ...flashcards[index], question, answer, subject };
+                    editingId = null;
+                    document.getElementById('formTitle').textContent = 'Adicionar Pergunta';
+                } else {
+                    const newCard = {
+                        id: Date.now(),
+                        question,
+                        answer,
+                        subject,
+                        correct: 0,
+                        wrong: 0
+                    };
+                    flashcards.push(newCard);
+                }
+                
+                saveFlashcards();
+                resetForm();
+                displayQuestions();
+                
+                // Success feedback
+                submitBtn.innerHTML = '<i class="bi bi-check-circle"></i> Salvo!';
+                submitBtn.classList.remove('btn-primary');
+                submitBtn.classList.add('btn-success');
+                
+                setTimeout(() => {
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.classList.remove('btn-success');
+                    submitBtn.classList.add('btn-primary');
+                    submitBtn.disabled = false;
+                }, 1500);
+            }, 500);
+        };
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('questionForm').reset();
+            editingId = null;
+            document.getElementById('formTitle').textContent = 'Adicionar Pergunta';
+        }
+
+        // Display questions for management with enhanced cards
+        function displayQuestions() {
+            const container = document.getElementById('questionsList');
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const subjectFilter = document.getElementById('manageSubjectFilter').value;
+            
+            let filtered = flashcards.filter(card => {
+                const matchSearch = card.question.toLowerCase().includes(search) || 
+                                  card.answer.toLowerCase().includes(search) ||
+                                  card.subject.toLowerCase().includes(search);
+                const matchSubject = !subjectFilter || card.subject === subjectFilter;
+                return matchSearch && matchSubject;
+            });
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="alert alert-info animate__animated animate__fadeIn">Nenhuma pergunta encontrada.</div>';
+                return;
+            }
+            
+            container.innerHTML = filtered.map((card, index) => {
+                const total = (card.correct || 0) + (card.wrong || 0);
+                const accuracy = total > 0 ? Math.round(((card.correct || 0) / total) * 100) : 0;
+                
+                return `
+                    <div class="card question-card mb-3 animate__animated animate__fadeInUp" style="animation-delay: ${index * 0.1}s;">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="badge bg-primary">${card.subject}</span>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-primary" onclick="editQuestion(${card.id})" title="Editar">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-outline-danger" onclick="deleteQuestion(${card.id})" title="Excluir">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <h6 class="card-title">${card.question}</h6>
+                            <p class="card-text text-muted small mb-3">${card.answer.substring(0, 100)}${card.answer.length > 100 ? '...' : ''}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="badge bg-success me-2">
+                                        <i class="bi bi-check-circle"></i> ${card.correct || 0}
+                                    </span>
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-x-circle"></i> ${card.wrong || 0}
+                                    </span>
+                                </div>
+                                <span class="badge ${accuracy >= 80 ? 'bg-success' : accuracy >= 60 ? 'bg-warning' : 'bg-danger'}">
+                                    ${accuracy}% precisão
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Edit question with smooth scroll
+        function editQuestion(id) {
+            const card = flashcards.find(c => c.id === id);
+            if (!card) return;
+            
+            document.getElementById('questionInput').value = card.question;
+            document.getElementById('answerInput').value = card.answer;
+            document.getElementById('subjectInput').value = card.subject;
+            document.getElementById('formTitle').textContent = 'Editar Pergunta';
+            editingId = id;
+            
+            // Smooth scroll to form
+            document.getElementById('questionForm').scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'start' 
+            });
+            
+            // Focus on first input
+            setTimeout(() => {
+                document.getElementById('questionInput').focus();
+            }, 500);
+        }
+
+        // Delete question with confirmation animation
+        function deleteQuestion(id) {
+            if (confirm('Tem certeza que deseja excluir esta pergunta?')) {
+                const cardElement = document.querySelector(`[onclick="deleteQuestion(${id})"]`).closest('.card');
+                
+                // Add exit animation
+                cardElement.classList.add('animate__animated', 'animate__fadeOutRight');
+                
+                setTimeout(() => {
+                    flashcards = flashcards.filter(card => card.id !== id);
+                    saveFlashcards();
+                    displayQuestions();
+                }, 500);
+            }
+        }
+
+        // Filter questions
+        function filterQuestions() {
+            displayQuestions();
+        }
+
+        // Export functions with feedback
+        function exportJSON() {
+            const data = { flashcards };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'flashcards.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showToast('Arquivo JSON exportado com sucesso!', 'success');
+        }
+
+        function exportExcel() {
+            let csv = 'Pergunta,Resposta,Matéria,Acertos,Erros\n';
+            flashcards.forEach(card => {
+                csv += `"${card.question}","${card.answer}","${card.subject}",${card.correct || 0},${card.wrong || 0}\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'flashcards.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showToast('Arquivo CSV exportado com sucesso!', 'success');
+        }
+
+        // Import file with enhanced feedback
+        function importFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            showToast('Importando arquivo...', 'info');
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    if (file.type === 'application/json') {
+                        const data = JSON.parse(e.target.result);
+                        if (data.flashcards && Array.isArray(data.flashcards)) {
+                            flashcards = data.flashcards.map(card => ({
+                                ...card,
+                                id: card.id || Date.now() + Math.random(),
+                                correct: card.correct || 0,
+                                wrong: card.wrong || 0
+                            }));
+                            saveFlashcards();
+                            displayQuestions();
+                            showToast('Dados JSON importados com sucesso!', 'success');
+                        }
+                    } else {
+                        // Simple CSV parsing
+                        const lines = e.target.result.split('\n');
+                        const imported = [];
+                        
+                        for (let i = 1; i < lines.length; i++) {
+                            const line = lines[i].trim();
+                            if (line) {
+                                const parts = line.split(',');
+                                if (parts.length >= 3) {
+                                    imported.push({
+                                        id: Date.now() + Math.random(),
+                                        question: parts[0].replace(/"/g, ''),
+                                        answer: parts[1].replace(/"/g, ''),
+                                        subject: parts[2].replace(/"/g, ''),
+                                        correct: parseInt(parts[3]) || 0,
+                                        wrong: parseInt(parts[4]) || 0
+                                    });
+                                }
+                            }
+                        }
+                        
+                        if (imported.length > 0) {
+                            flashcards = imported;
+                            saveFlashcards();
+                            displayQuestions();
+                            showToast(`${imported.length} perguntas CSV importadas com sucesso!`, 'success');
+                        }
+                    }
+                } catch (error) {
+                    showToast('Erro ao importar arquivo: ' + error.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Update statistics with enhanced animations
+        function updateStats() {
+            const totalQuestions = flashcards.length;
+            const subjects = [...new Set(flashcards.map(card => card.subject))];
+            const totalCorrect = flashcards.reduce((sum, card) => sum + (card.correct || 0), 0);
+            const totalWrong = flashcards.reduce((sum, card) => sum + (card.wrong || 0), 0);
+            const totalAnswers = totalCorrect + totalWrong;
+            const overallAccuracy = totalAnswers > 0 ? Math.round((totalCorrect / totalAnswers) * 100) : 0;
+            
+            // Animate numbers
+            animateNumber('totalQuestions', totalQuestions);
+            animateNumber('totalSubjects', subjects.length);
+            animateNumber('totalCorrect', totalCorrect);
+            animateNumber('overallAccuracy', overallAccuracy, '%');
+            
+            // Subject statistics
+            const subjectStats = document.getElementById('subjectStats');
+            if (subjects.length === 0) {
+                subjectStats.innerHTML = '<p class="text-muted">Nenhuma estatística disponível.</p>';
+                return;
+            }
+            
+            const subjectData = subjects.map(subject => {
+                const subjectCards = flashcards.filter(card => card.subject === subject);
+                const correct = subjectCards.reduce((sum, card) => sum + (card.correct || 0), 0);
+                const wrong = subjectCards.reduce((sum, card) => sum + (card.wrong || 0), 0);
+                const total = correct + wrong;
+                const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+                
+                return { subject, correct, wrong, total, accuracy, questions: subjectCards.length };
+            }).sort((a, b) => b.accuracy - a.accuracy);
+            
+            subjectStats.innerHTML = subjectData.map((data, index) => `
+                <div class="card mb-3 animate__animated animate__fadeInUp" style="animation-delay: ${index * 0.1}s;">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0">${data.subject}</h6>
+                            <span class="badge ${data.accuracy >= 80 ? 'bg-success' : data.accuracy >= 60 ? 'bg-warning' : 'bg-danger'}">
+                                ${data.accuracy}%
+                            </span>
+                        </div>
+                        <div class="progress mb-3" style="height: 12px;">
+                            <div class="progress-bar ${data.accuracy >= 80 ? 'bg-success' : data.accuracy >= 60 ? 'bg-warning' : 'bg-danger'}" 
+                                 style="width: 0%; transition: width 1s ease-in-out;" 
+                                 data-width="${data.accuracy}%"></div>
+                        </div>
+                        <div class="row text-center">
+                            <div class="col-3">
+                                <small class="text-muted fw-bold">Perguntas</small>
+                                <div class="fw-bold h5">${data.questions}</div>
+                            </div>
+                            <div class="col-3">
+                                <small class="text-muted fw-bold">Acertos</small>
+                                <div class="fw-bold h5 text-success">${data.correct}</div>
+                            </div>
+                            <div class="col-3">
+                                <small class="text-muted fw-bold">Erros</small>
+                                <div class="fw-bold h5 text-danger">${data.wrong}</div>
+                            </div>
+                            <div class="col-3">
+                                <small class="text-muted fw-bold">Total</small>
+                                <div class="fw-bold h5">${data.total}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Animate progress bars after rendering
+            setTimeout(() => {
+                document.querySelectorAll('.progress-bar[data-width]').forEach(bar => {
+                    bar.style.width = bar.getAttribute('data-width');
+                });
+            }, 500);
+        }
+
+        // Utility functions
+        function animateNumber(elementId, targetNumber, suffix = '') {
+            const element = document.getElementById(elementId);
+            const startNumber = 0;
+            const duration = 1000;
+            const startTime = performance.now();
+            
+            function updateNumber(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const currentNumber = Math.round(startNumber + (targetNumber - startNumber) * progress);
+                
+                element.textContent = currentNumber + suffix;
+                
+                if (progress < 1) {
+                    requestAnimationFrame(updateNumber);
+                }
+            }
+            
+            requestAnimationFrame(updateNumber);
+        }
+
+        function showToast(message, type = 'info') {
+            // Create toast element
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type === 'error' ? 'danger' : type} position-fixed animate__animated animate__slideInRight`;
+            toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            toast.innerHTML = `
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+                    ${message}
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('animate__slideInRight');
+                toast.classList.add('animate__slideOutRight');
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 500);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
